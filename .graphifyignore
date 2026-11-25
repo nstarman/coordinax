@@ -1,0 +1,32 @@
+# Scope of the committed code graph (graphify-out/graph.json). Committed, and honoured by both
+# `graphify extract` and `graphify update`, so a fresh clone indexes exactly what this checkout
+# does -- the scope `extract --code-only` uses lives in an untracked cache and does not travel.
+#
+# The scope is the library's code and nothing else: `src/` and every `packages/*/src/`. This is
+# a whitelist -- everything at the top of the tree and everything at the top of a package is
+# ignored, and the `src/` trees are re-included -- so a new workspace package is picked up with no
+# edit here, and a new top-level directory (docs, scripts, benchmarks) stays out by default.
+# Measured from a plain clone:
+#
+#   nothing excluded (survey, --code-only)     13095 nodes            13.6 MB
+#   + the globs below                          12534 / 24454 edges    13.7 MB
+#   + the whitelist below                       4014 /  9740           5.0 MB
+#
+# Of that survey, `tests/` and `packages/*/tests/` were 7913 nodes -- 60% of the graph -- and
+# tests/ mirrors the source layout, so the tests for a symbol are where the symbol is. Nobody
+# queries a code graph to find out what the noxfile, `docs/conf.py` or a release script does.
+
+# YAML is pure mapping keys, not structure; Markdown, SVG and PNG are not code.
+*.yml
+*.yaml
+*.md
+*.svg
+*.png
+
+# Everything at the top of the tree, then take `src/` and `packages/` back...
+/*
+!/src/
+!/packages/
+# ...and inside each package everything except its `src/`: tests, docs, README, pyproject.toml.
+/packages/*/*
+!/packages/*/src/
